@@ -14,6 +14,8 @@ export interface WayDevHostProps {
   /** Where the Way's API is, e.g. `/config/api` with Vite's proxy to the backend. Default: `/api`. */
   apiBase?: string;
   title?: string;
+  logoUrl?: string | null;
+  accentColor?: string | null;
   user?: ShellUser | null;
   language?: string | null;
   links?: ShellLink[];
@@ -28,11 +30,13 @@ export interface WayDevHostProps {
  * createRoot(document.getElementById('root')!).render(<WayDevHost way={way} apiBase="/config/api" />);
  * ```
  */
-export function WayDevHost({ way, id = 'dev', name, apiBase = '/api', title, user = null, language = null, links = [], settings = {} }: WayDevHostProps) {
+export function WayDevHost({ way, id = 'dev', name, apiBase = '/api', title, logoUrl = null, accentColor = null, user = null, language = null, links = [], settings = {} }: WayDevHostProps) {
   const shellSettings = useMemo(
     () => ({
       title: title ?? name ?? id,
       homeUrl: null,
+      logoUrl,
+      accentColor,
       language,
       links,
       user,
@@ -50,7 +54,7 @@ export function WayDevHost({ way, id = 'dev', name, apiBase = '/api', title, use
         definition: { ...way, contract: CONTRACT },
       }],
     }),
-    [way, id, name, apiBase, title, user, language, links, settings],
+    [way, id, name, apiBase, title, logoUrl, accentColor, user, language, links, settings],
   );
   return <ShellApp settings={shellSettings} />;
 }

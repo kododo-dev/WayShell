@@ -37,13 +37,19 @@ public sealed partial record WayModule
     public string ResourceRoot { get; }
 
     /// <summary>
+    /// The name in other languages by their code, e.g. <c>["pl"] = "Ustawienia"</c>; <c>pl-PL</c> also serves <c>pl</c>.
+    /// <see cref="Name"/> in the rest.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Names { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>
     /// Icon in the panel's menu by name: <c>settings</c>, <c>translate</c>, <c>schedule</c>, <c>logs</c>, <c>traces</c>,
     /// <c>people</c>, <c>key</c>, <c>history</c>, <c>storage</c>, <c>dashboard</c>, <c>home</c>; a generic icon otherwise.
     /// </summary>
     public string? Icon { get; init; }
 
     /// <summary>
-    /// The Way exposes data that needs care beyond the host's own authorization (LogWay: logs). The panel lists it
+    /// The Way exposes data that needs care beyond the host's own authorization (MonitorWay: logs). The panel lists it
     /// only for users the Way's own policy lets in, and never caches its settings.
     /// </summary>
     public bool IsSensitive { get; init; }

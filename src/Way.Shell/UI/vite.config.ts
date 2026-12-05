@@ -9,7 +9,7 @@ const sourceOf = (specifier: string) =>
   specifier === '@kododo-dev/way-shell' ? runtime : resolve(import.meta.dirname, 'vendor', `${entryName(specifier)}.js`);
 
 /**
- * Writes shell.json for the backend: the import map (specifier -> file), the shell app's entry and the files to
+ * Writes shell.json for the backend: the import map (specifier to file), the shell app's entry and the files to
  * preload with it.
  */
 function shellManifest(): Plugin {

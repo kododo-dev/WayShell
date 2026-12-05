@@ -2,6 +2,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ShellApp, type ShellSettings } from '@kododo-dev/way-shell';
+import './font.css';
 
 const settings = JSON.parse(document.getElementById('way-shell-settings')?.textContent ?? 'null') as ShellSettings | null;
 const root = createRoot(document.getElementById('root')!);

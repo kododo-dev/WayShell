@@ -35,6 +35,8 @@
     <ItemGroup>
         <None Include=".nuget\logo.png" Pack="true" PackagePath="\" />
         <None Include=".nuget\README.md" Pack="true" PackagePath="" />
+        <!-- The font embedded with the UI. -->
+        <None Include=".nuget\INTER-LICENSE.txt" Pack="true" PackagePath="\" />
     </ItemGroup>
 
     <ItemGroup>
@@ -44,7 +46,7 @@
     </ItemGroup>
 
     <PropertyGroup>
-        <Description>Shared UI shell for Kododo Way libraries (ConfigWay, CultureWay, RunWay, LogWay): one layout, theme, language and React for every Way in an app, and an optional panel with all of them.</Description>
+        <Description>Shared UI shell for Kododo Way libraries (ConfigWay, CultureWay, RunWay, MonitorWay): one layout, theme, language and React for every Way in an app, and an optional panel with all of them.</Description>
         <PackageTags>kododo;way;aspnetcore;admin;micro-frontend</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <RepositoryUrl>https://github.com/kododo-dev/WayShell</RepositoryUrl>

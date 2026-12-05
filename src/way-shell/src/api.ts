@@ -71,10 +71,21 @@ export function createApi(apiBase: string): WayApi {
   return {
     url,
     async post<T>(request: string, body?: unknown, init?: RequestInit): Promise<T> {
+      // new Headers takes a plain object, an array of pairs or a Headers instance alike; the caller's values win.
+      const headers = new Headers(init?.headers);
+      for (const [name, value] of [
+        ['Content-Type', 'application/json'],
+        ['Accept', 'application/json'],
+        // Cookie authentication then answers 401 and 403 as such, instead of redirecting to a sign-in or
+        // access denied page.
+        ['X-Requested-With', 'XMLHttpRequest'],
+      ]) {
+        if (!headers.has(name)) headers.set(name, value);
+      }
       const res = await fetch(url(request), {
         method: 'POST',
         ...init,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...init?.headers },
+        headers,
         body: JSON.stringify(body ?? {}),
       });
 

@@ -46,7 +46,7 @@ internal sealed record RegisteredWay
 internal sealed class WayRegistry
 {
     private readonly List<RegisteredWay> _ways = [];
-    private readonly object _lock = new(); // System.Threading.Lock is not in net8.0
+    private readonly Lock _lock = new();
 
     public IReadOnlyList<RegisteredWay> Ways
     {

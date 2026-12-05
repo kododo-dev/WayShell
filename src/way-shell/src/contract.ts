@@ -6,7 +6,7 @@ import type { WayApi } from './api.js';
  * Version of the contract between the shell and Way modules. It is the major version of Way.Shell: the shell
  * refuses a module built for another one. Kododo.Way.Shell (NuGet) carries the same number.
  */
-export const CONTRACT = 3;
+export const CONTRACT = 4;
 
 /** The signed-in user as the host describes it. */
 export interface ShellUser {
@@ -39,7 +39,7 @@ export interface WayProps {
   api: WayApi;
   /**
    * Every Way in the app the current user may open, this one included, in the order they were mounted. Check it
-   * before showing a link to another Way, e.g. LogWay's link from a trace id to TraceWay.
+   * before showing a link to another Way, e.g. a link from a page of ConfigWay to MonitorWay's logs.
    */
   ways: readonly ShellWay[];
   /**

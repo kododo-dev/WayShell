@@ -29,7 +29,7 @@ async function session(user, roles, contextOptions = {}) {
 }
 
 const apiOk = (page, way) => visible(page.getByTestId('api').filter({ hasText: `API: ${way} at` }));
-const menuOf = (page) => page.locator('nav .MuiListItemText-primary').allTextContents();
+const menuOf = (page) => page.locator('nav .MuiListItemText-primary:not([data-testid=way-menu] *)').allTextContents();
 
 // Admin in the panel.
 {
@@ -67,7 +67,7 @@ const menuOf = (page) => page.locator('nav .MuiListItemText-primary').allTextCon
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   record('theme reaches the module', await visible(page.getByText('theme: dark')));
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  record('dark theme applied', bodyBg === 'rgb(26, 26, 26)', bodyBg);
+  record('dark theme applied', bodyBg === 'rgb(23, 25, 29)', bodyBg);
 
   await page.getByRole('button', { name: 'Language' }).click();
   await page.getByRole('menuitem', { name: 'Polski' }).click();
@@ -144,8 +144,33 @@ const menuOf = (page) => page.locator('nav .MuiListItemText-primary').allTextCon
   await context.close();
 }
 
+// One app: its logo and color, a menu that folds, names in the user's language.
+{
+  const { context, page, errors } = await session('bob', 'Admin');
+  await page.goto(`${base}/admin/`);
+  await apiOk(page, 'hello');
+  record('logo of the app in the menu', await page.locator('img[src$="/logo.svg"]').evaluate((img) => img.naturalWidth > 0));
+  const accent = await page.getByRole('link', { name: 'Details' }).first().evaluate((a) => getComputedStyle(document.querySelector('[aria-current=page]') ?? a).backgroundColor);
+  record('selection in the color of the app', /rgba\(8, 105, 95/.test(accent), accent);
+  await page.evaluate(() => document.fonts.ready);
+  record('Inter loaded', await page.evaluate(() => [...document.fonts].some((f) => f.family.includes('Inter') && f.status === 'loaded')));
+  const way = page.locator('nav a[aria-expanded]');
+  record("the open Way's pages are unfolded", (await way.getAttribute('aria-expanded')) === 'true' && (await page.getByTestId('demo-menu').isVisible()));
+  await way.click();
+  record('a click folds them', (await way.getAttribute('aria-expanded')) === 'false' && !(await page.getByTestId('demo-menu').isVisible()));
+  await page.locator('nav').getByText('Reports').click();
+  record('another Way unfolds its own', (await apiOk(page, 'reports')) && (await page.getByTestId('demo-menu').isVisible()) && (await page.getByTestId('demo-menu').count()) === 1);
+  await page.getByTestId('demo-menu').getByText('Parts').click();
+  record('the shared parts', await visible(page.getByText('Nobody found')), page.url());
+  await page.getByRole('button', { name: 'Language' }).click();
+  await page.getByRole('menuitem', { name: 'Polski' }).click();
+  record('names of the Ways in Polish', await visible(page.locator('nav').getByText('Raporty')));
+  record('no errors (one app)', errors.length === 0, errors.join(' | '));
+  await context.close();
+}
+
 await browser.close();
 const failed = results.filter((r) => !r.ok);
-for (const r of results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name}${r.detail ? ` — ${r.detail}` : ''}`);
+for (const r of results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name}${r.detail ? `: ${r.detail}` : ''}`);
 console.log(`\n${which} ${base}: ${results.length - failed.length}/${results.length} ok`);
 process.exit(failed.length ? 1 : 0);

@@ -66,6 +66,8 @@ internal static class ShellPage
         return new ShellSettings(
             Title: options.Title ?? defaultTitle,
             HomeUrl: Resolve(options.HomeUrl),
+            LogoUrl: Resolve(options.LogoUrl),
+            AccentColor: options.AccentColor,
             Notice: options.Notice,
             Language: options.Language,
             Links: [.. options.Links.Concat(options.DynamicLinks.SelectMany(links => links(context))).Select(l => l with { Url = Resolve(l.Url)! })],
@@ -74,7 +76,9 @@ internal static class ShellPage
             WayId: wayId,
             Ways: [.. ways.Select(w => new WayInfo(
                 Id: w.Module.Id,
-                Name: w.Module.Name,
+                Name: Given(options.WayNames, w.Module.Id) ?? w.Module.Name,
+                Names: Given(options.WayNames, w.Module.Id) is null ? w.Module.Names : new Dictionary<string, string>(),
+                Hint: Given(options.WayHints, w.Module.Id),
                 Icon: w.Module.Icon,
                 Hidden: w.Module.IsHidden,
                 Url: $"{pathBase}{w.Path}/",
@@ -83,6 +87,9 @@ internal static class ShellPage
                 CssUrl: w.HasCss ? $"{pathBase}{w.Path}/{ShellEndpoints.ModulePath}/way.css?v={w.Version}" : null,
                 Settings: new Dictionary<string, object?>()))]);
     }
+
+    private static string? Given(IDictionary<string, string> values, string id) =>
+        values.TryGetValue(id, out var value) && !string.IsNullOrWhiteSpace(value) ? value : null;
 
     /// <summary>Import map, preloads, the settings as JSON and the shell app; everything with the app's path base.</summary>
     private static string Head(HttpContext context, ShellSettings settings)
@@ -122,6 +129,8 @@ internal static class ShellPage
 internal sealed record ShellSettings(
     string Title,
     string? HomeUrl,
+    string? LogoUrl,
+    string? AccentColor,
     string? Notice,
     string? Language,
     ShellLink[] Links,
@@ -133,6 +142,8 @@ internal sealed record ShellSettings(
 internal sealed record WayInfo(
     string Id,
     string Name,
+    IReadOnlyDictionary<string, string> Names,
+    string? Hint,
     string? Icon,
     bool Hidden,
     string Url,
