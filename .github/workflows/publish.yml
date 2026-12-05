@@ -26,7 +26,7 @@ jobs:
           # A pre-release must not become npm's "latest".
           if [[ "$VERSION" == *-* ]]; then echo "NPM_TAG=next" >> $GITHUB_OUTPUT; else echo "NPM_TAG=latest" >> $GITHUB_OUTPUT; fi
 
-      # ── npm ────────────────────────────────────────────────────────────
+      # npm
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
@@ -60,7 +60,7 @@ jobs:
           npm ci
           npm run build
 
-      # ── NuGet ──────────────────────────────────────────────────────────
+      # NuGet
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:

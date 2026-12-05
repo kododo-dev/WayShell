@@ -23,6 +23,30 @@ describe('createApi', () => {
     expect(init?.body).toBe('{"section":"smtp"}');
   });
 
+  it('asks for JSON as an XMLHttpRequest, so cookie authentication answers 401 and 403 instead of redirecting', async () => {
+    const fetchMock = respond('', { status: 204 });
+
+    await api.post('UpdateSettings');
+    const headers = fetchMock.mock.calls[0][1]?.headers as Headers;
+    expect(headers.get('Content-Type')).toBe('application/json');
+    expect(headers.get('Accept')).toBe('application/json');
+    expect(headers.get('X-Requested-With')).toBe('XMLHttpRequest');
+  });
+
+  it.each([
+    ['a plain object', { 'X-Trace': 'a', 'Content-Type': 'application/merge-patch+json' }],
+    ['a Headers instance', new Headers({ 'X-Trace': 'a', 'Content-Type': 'application/merge-patch+json' })],
+    ['an array of pairs', [['X-Trace', 'a'], ['Content-Type', 'application/merge-patch+json']] as [string, string][]],
+  ])('keeps the caller headers given as %s', async (_, given) => {
+    const fetchMock = respond('', { status: 204 });
+
+    await api.post('UpdateSettings', undefined, { headers: given });
+    const headers = fetchMock.mock.calls[0][1]?.headers as Headers;
+    expect(headers.get('X-Trace')).toBe('a');
+    expect(headers.get('Content-Type')).toBe('application/merge-patch+json');
+    expect(headers.get('X-Requested-With')).toBe('XMLHttpRequest');
+  });
+
   it('returns undefined for 204', async () => {
     respond('', { status: 204 });
     expect(await api.post('UpdateSettings')).toBeUndefined();

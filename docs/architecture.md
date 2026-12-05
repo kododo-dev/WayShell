@@ -45,7 +45,7 @@ Wszystkie Way są w React, więc w v1 moduł eksportuje komponent, a nie framewo
 // way.js, budowany presetem wayModule()
 import { defineWay } from '@kododo-dev/way-shell';
 export default defineWay({
-  contract: 3,
+  contract: 4,
   App,            // React.ComponentType<WayProps>, renderowany wewnątrz routera powłoki
   translations,   // opcjonalnie: słowniki Way per język
   theme,          // opcjonalnie: nadpisania motywu (np. gęsty, monospace w LogWay)
@@ -151,19 +151,19 @@ Cel: potwierdzić, że podejście działa, zanim cokolwiek ruszymy w Way.
 
 ### Faza 4: pilotaż na ConfigWay
 - ConfigWay jest najprostszy i ma już MUI 9, więc problemy Shella nie mieszają się z migracją MUI.
-- SPA → moduł; usunięte skopiowane konteksty i layout; `UseConfigWay` bez zmian w API C#.
+- SPA jako moduł; usunięte skopiowane konteksty i layout; `UseConfigWay` bez zmian w API C#.
 - Istniejące testy, e2e i demo (`kododo.dev/configway/demo`) muszą przejść bez zmian w zachowaniu.
 - Po pilotażu: przegląd kontraktu i ewentualne poprawki, zanim migrujemy resztę.
 
 - **Stan 2026-10-16:** pilotaż zrobiony lokalnie na gałęzi `next` ConfigWay (bez commitów).
   - Backend: `UseConfigWay` = `MapWay(WayModule("config", "Configuration", ..., "SPA/dist") { Icon = "settings" })` + API Reiho na `/api`; `AddUiEditor` rejestruje powłokę. API C# bez zmian.
-  - SPA → moduł (`src/way.tsx`): usunięte `MainLayout`, `ThemeContext`, `LayoutContext` i globalny `index.css`; motyw ConfigWay jako `theme` Way; menu sekcji w `WayMenu`; `PageHeader` ConfigWay opakowuje nagłówek powłoki; `useI18n` ConfigWay bierze język z powłoki (słowniki `t.klucz` bez zmian); API przez `useShell().api`. `npm run dev` z `WayDevHost`.
+  - SPA jako moduł (`src/way.tsx`): usunięte `MainLayout`, `ThemeContext`, `LayoutContext` i globalny `index.css`; motyw ConfigWay jako `theme` Way; menu sekcji w `WayMenu`; `PageHeader` ConfigWay opakowuje nagłówek powłoki; `useI18n` ConfigWay bierze język z powłoki (słowniki `t.klucz` bez zmian); API przez `useShell().api`. `npm run dev` z `WayDevHost`.
   - Moduł 13 KB gzip (dotąd całe SPA 162 KB).
   - Testy ConfigWay bez zmian w zachowaniu poza zamierzonym 403: hosty testowe i demo dostały `.AllowAnonymous()`. Nowe `ShellTests` (strona, moduł, 403). 170 × 3 TFM + 23 PG + 23 SQL zielone. Scenariusze w przeglądarce na demo (`ConfigWay.Demo.Web/e2e/check.mjs`): 14/14 w Chrome, Edge, Firefoxie i WebKicie, w tym zapis ustawień, język, motyw, telefon.
   - Do czasu publikacji paczek ConfigWay korzysta z WayShell obok (`UseLocalWayShell`, domyślnie `true`; npm `file:` z `install-links=true`). **CI i deploy ConfigWay na `next` nie zadziałają, dopóki paczki nie będą w NuGet i npm** (faza 7 przełącza na wersje z rejestrów).
 - **Przegląd kontraktu po pilotażu (zmiany w Shellu):**
   - Numer kontraktu 2 = wersja główna rodziny (w fazie 1 było omyłkowo 1).
-  - `navigate(wayId, path, { replace })`: w trasie z gwiazdką powłoki (`/:wayId/*`) linki względne routera poza własnym `<Routes>` modułu liczą się od całego adresu (`section/x` z `#/config/section/a` → `.../section/a/section/x`). Menu Way i przekierowania „od korzenia Way” idą przez `navigate`; opisane w kontrakcie i README, demo też przestawione.
+  - `navigate(wayId, path, { replace })`: w trasie z gwiazdką powłoki (`/:wayId/*`) linki względne routera poza własnym `<Routes>` modułu liczą się od całego adresu (`section/x` z `#/config/section/a` daje `.../section/a/section/x`). Menu Way i przekierowania „od korzenia Way” idą przez `navigate`; opisane w kontrakcie i README, demo też przestawione.
   - Motyw Way budowany od nowa z połączonych opcji powłoki i Way, a nie nakładany na gotowy motyw (warianty typografii miały już font powłoki, więc font ConfigWay nie docierał).
   - Powłoka zamyka menu na telefonie po każdej nawigacji, także z menu Way.
   - Zależność `file:` jako symlink dawała drugi zestaw typów MUI w TS; `install-links=true` odwzorowuje instalację z rejestru.
@@ -171,14 +171,14 @@ Cel: potwierdzić, że podejście działa, zanim cokolwiek ruszymy w Way.
   - Uwagi poboczne: lint ConfigWay nie działał już wcześniej (brak konfiguracji ESLint, CI go nie uruchamia); naprawione podatności dev w lockfile ConfigWay (`npm audit fix`).
 
 ### Faza 5: migracja pozostałych Way
-- **CultureWay:** `EditorOptions.Title/HomeUrl/Language/Links/User` → `ShellOptions` (`[Obsolete]` z przekazaniem); `HostMenu` i `SessionExpiredDialog` już w Shellu.
-- **RunWay:** podbicie MUI 7 → 9 i Vite 7 → 8 razem z migracją.
-- **LogWay:** własny motyw jako nadpisanie, gęsty układ, SSE, `AllowAnonymous` → ochrona w Shellu; MCP bez zmian.
+- **CultureWay:** `EditorOptions.Title/HomeUrl/Language/Links/User` przechodzą do `ShellOptions` (`[Obsolete]` z przekazaniem); `HostMenu` i `SessionExpiredDialog` już w Shellu.
+- **RunWay:** podbicie MUI z 7 na 9 i Vite z 7 na 8 razem z migracją.
+- **LogWay:** własny motyw jako nadpisanie, gęsty układ, SSE, ochrona w Shellu zamiast `AllowAnonymous`; MCP bez zmian.
 - **Hosty:** Polyglot i Logle przechodzą na `ShellOptions` (tytuł, linki, użytkownik). Testy HTTP hostów muszą przejść.
 
 - **Stan 2026-10-16:** CultureWay i RunWay zmigrowane lokalnie na gałęziach `next` (bez commitów), LogWay wstrzymany (pomysł TelemetryWay/Polymeter).
   - **CultureWay** (`translations`, „Translations”): `EditorOptions.Title/HomeUrl/Language/User` `[Obsolete]` z przekazaniem do `ShellOptions`; przestrzeń nazw w adresie (`#/ns/...`); 201 × 3 TFM + 43 PG; przeglądarki 15/15 × 4; moduł 78 KB gzip (dotąd 223 KB, głównie wszystkie flagi z `country-flag-icons`). Demo dostało `UseRouting()` po `UsePathBase` (405 dla POST pod prefiksem).
-  - **RunWay** (`scheduler`, „Scheduler”): MUI 7 → 9.5, Vite 7 → 8; Data Grid 9.0.0-rc.0 i Lab 9.0.0-beta.10 (stabilne 8.x nie wspierają MUI 9); 61 × 3 TFM + 37 PG + 37 SQL; przeglądarki 17/17 × 4; moduł 266 KB gzip (dotąd 412 KB; Data Grid, recharts, Lab, dayjs).
+  - **RunWay** (`scheduler`, „Scheduler”): MUI z 7 na 9.5, Vite z 7 na 8; Data Grid 9.0.0-rc.0 i Lab 9.0.0-beta.10 (stabilne 8.x nie wspierają MUI 9); 61 × 3 TFM + 37 PG + 37 SQL; przeglądarki 17/17 × 4; moduł 266 KB gzip (dotąd 412 KB; Data Grid, recharts, Lab, dayjs).
   - **Poprawki Shella po migracji (zrobione 2026-10-16, obejścia w CultureWay i RunWay usunięte):**
     1. `ShellOptions.DynamicLinks`: lista funkcji z linkami liczonymi przy każdym żądaniu (każdy Way i host może dodać swoje). `EditorOptions.Links` CultureWay `[Obsolete]`, przekazywane tam; `HostLinks` w module usunięte.
     2. `@mui/system` w bibliotekach wspólnych (+5 KB gzip, razem 309 KB). Preset przepisuje `@mui/material/X` i `@mui/system/X` na korzeń, a eksport domyślny bierze z eksportu korzenia o tej samej nazwie (działa też `import useMediaQuery from '@mui/material/useMediaQuery'`).
@@ -206,8 +206,8 @@ Cel: potwierdzić, że podejście działa, zanim cokolwiek ruszymy w Way.
 - **Drobne po fazie 6 (2026-10-17):**
   - Shell: propsy Way (`api`, `navigate`) mają stałą tożsamość. Wcześniej `useNavigate()` zmieniał się po każdej zmianie adresu, więc każda nawigacja dawała nowego klienta API, a CultureWay pobierał tłumaczenia od nowa (i mógł zgubić niezapisaną edycję). Test regresji w e2e CultureWay.
   - Preset: to, co moduł ładuje przez `import()`, trafia do `dist/chunks/[name]-[hash].js` (osadzane i serwowane obok `way.js`, z autoryzacją Way i długim cache); ostrzeżenie, gdy `way.js` ma ponad 100 KB po gzipie (`sizeWarningKb`).
-  - CultureWay: flagi ładowane po jednej (`country-flag-icons/string/3x2`), `way.js` 78 → 24 KB gzip. RunWay: wykres i strony z Data Grid / Lab ładowane leniwie, `way.js` 266 → 7 KB gzip.
-  - RunWay: zadania zawsze posortowane (na końcu po id, stabilne stronicowanie), relacje zadanie ↔ cykl skonfigurowane jawnie zamiast `[ForeignKey]` po obu stronach; model bez zmian wobec migracji, bez ostrzeżeń EF przy starcie.
+  - CultureWay: flagi ładowane po jednej (`country-flag-icons/string/3x2`), `way.js` z 78 do 24 KB gzip. RunWay: wykres i strony z Data Grid / Lab ładowane leniwie, `way.js` z 266 do 7 KB gzip.
+  - RunWay: zadania zawsze posortowane (na końcu po id, stabilne stronicowanie), relacje zadanie-cykl skonfigurowane jawnie zamiast `[ForeignKey]` po obu stronach; model bez zmian wobec migracji, bez ostrzeżeń EF przy starcie.
   - Wszystkie dema w Production (`--no-launch-profile`) w Chrome, Edge, Firefoxie i WebKicie: Shell 37/37, ConfigWay 14/14, CultureWay 17/17, RunWay 17/17, Showcase 32/32.
 
 - **2.1.0 (2026-10-17, gałąź `feat/shell-2.1`), dla Polyglota jako jednej aplikacji w panelu:**
@@ -219,8 +219,8 @@ Cel: potwierdzić, że podejście działa, zanim cokolwiek ruszymy w Way.
 
 ### Faza 7: wydanie
 - Dokumentacja (README Shella, sekcje „Using with other Ways” w README Way, przewodnik migracji opcji).
-- Reiho 2.1.0 przed Shellem. Potem jednym rzutem 2.0.0: Way.Shell → ConfigWay → CultureWay → RunWay → LogWay; następnie hosty (Polyglot, Logle) na nowych paczkach.
-- Przewodnik migracji do 2.0: blokada 403, opcje `[Obsolete]` → `ShellOptions`, Reiho 2 dla aplikacji używających Reiho bezpośrednio, zmiana kształtu odpowiedzi API edytorów (204 + ProblemDetails).
+- Reiho 2.1.0 przed Shellem. Potem jednym rzutem 2.0.0: Way.Shell, ConfigWay, CultureWay, RunWay i LogWay, w tej kolejności; następnie hosty (Polyglot, Logle) na nowych paczkach.
+- Przewodnik migracji do 2.0: blokada 403, przeniesienie opcji `[Obsolete]` do `ShellOptions`, Reiho 2 dla aplikacji używających Reiho bezpośrednio, zmiana kształtu odpowiedzi API edytorów (204 + ProblemDetails).
 - Po wydaniu: szablon `dotnet new kododo-way` (pomysł 10) oparty na Shellu.
 
 ## 5. Decyzje (podjęte 2026-10-16)
@@ -233,6 +233,13 @@ Cel: potwierdzić, że podejście działa, zanim cokolwiek ruszymy w Way.
 6. **Serwowanie:** ogólny hak podstawień w `MapEmbeddedSpa` (Reiho 2.1.0), logika import map i modułów w Shellu.
 
 7. **ConfigWay 1.0.3 nie będzie** (2026-10-16): poprawka CVE w `System.Security.Cryptography.Pkcs` wychodzi dopiero z 2.0.0. Zmiany ConfigWay i RunWay czekają na gałęziach `next`; RunWay też wychodzi jako 2.0.0 z Shellem (na NuGecie jest już RunWay 1.0.0).
+
+## 5a. Wspólny wygląd (2026-12-02)
+
+- Dla użytkownika to jedna aplikacja: logo, nazwa i kolor aplikacji hosta (`LogoUrl`, `Title`, `AccentColor`), bez logo i kolorów poszczególnych Way. Sekcje nazywają się jak funkcje (`WayModule.Names` według języka, `ShellOptions.WayNames` od hosta).
+- Jedno menu: strony otwartego Way rozwijają się pod jego nazwą; użytkownik na dole.
+- Motyw w `theme.ts`: kolory, Inter, promienie ustawione na komponentach (nie w `theme.shape`, bo zmieniłoby to `borderRadius` w `sx` istniejących Way). Kolor hosta jest przyciemniany lub rozjaśniany do kontrastu 4,5.
+- Wspólne części: `WayMenuItem`, `Section`, `SearchField`, `StatusTag`, `ConfirmDialog`, `EmptyState`, `LoadingRows`. Kontrakt nadal 3, zmiany tylko dodają.
 
 ## 6. Ryzyka
 

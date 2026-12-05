@@ -21,8 +21,8 @@ function ShowsWay() {
 }
 
 describe('contract', () => {
-  it('is the major version of Way.Shell, 3', () => {
-    expect(CONTRACT).toBe(3);
+  it('is the major version of Way.Shell, 4', () => {
+    expect(CONTRACT).toBe(4);
   });
 
   it('defineWay returns the options unchanged, the preset adds the contract', () => {

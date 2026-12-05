@@ -4,6 +4,10 @@ import type { ShellUser, WayDefinition } from '../contract.js';
 export interface WayInfo {
   id: string;
   name: string;
+  /** The name in other languages by their code; `name` in the rest. */
+  names?: Record<string, string>;
+  /** A short line under the name in the menu, e.g. the library in a demo. */
+  hint?: string | null;
   /** Name of a Material icon for the panel's menu, e.g. `Settings`. */
   icon: string | null;
   /** Not listed in the panel's menu, still opened at `#/{id}/`. */
@@ -29,6 +33,10 @@ export interface ShellLink {
 export interface ShellSettings {
   title: string;
   homeUrl: string | null;
+  /** The app's logo before the title. */
+  logoUrl?: string | null;
+  /** The app's color as `#rrggbb`; blue when missing. */
+  accentColor?: string | null;
   /** A note above every Way, e.g. that the app is a public demo. */
   notice?: string | null;
   language: string | null;
@@ -40,4 +48,12 @@ export interface ShellSettings {
   wayId: string | null;
   /** In the panel the Ways it shows; on a Way's page that Way and the others the user may open, for links. */
   ways: WayInfo[];
+}
+
+/** The Way's name in the language the shell shows; a name for `pl-PL` also serves `pl`. */
+export function wayName(way: WayInfo, language: string): string {
+  const names = way.names ?? {};
+  if (names[language]) return names[language];
+  const regional = Object.keys(names).find((key) => key.split('-')[0].toLowerCase() === language);
+  return (regional && names[regional]) || way.name;
 }

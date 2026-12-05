@@ -328,6 +328,74 @@ public sealed class ShellPageTests
     }
 
     [Fact]
+    public async Task Settings_HaveTheAppsLogoAndColor()
+    {
+        await using var app = await StartWithWay(o => { o.LogoUrl = "~/logo.svg"; o.AccentColor = "#08695f"; }, pathBase: "/app");
+
+        var settings = ShellApp.SettingsOf(await (await app.GetAsync("/app/config/")).Content.ReadAsStringAsync());
+
+        Assert.Equal("/app/logo.svg", settings.GetProperty("logoUrl").GetString());
+        Assert.Equal("#08695f", settings.GetProperty("accentColor").GetString());
+    }
+
+    [Theory]
+    [InlineData("red")]
+    [InlineData("#fff")]
+    [InlineData("#08695f;")]
+    [InlineData("#08695f\n")]
+    public void AccentColor_IsAHexColor(string color) =>
+        Assert.Throws<ArgumentException>(() => new ShellOptions { AccentColor = color });
+
+    [Theory]
+    [InlineData(null, "Settings", "Ustawienia")]
+    [InlineData("Options", "Options", null)]
+    public async Task Settings_HaveTheWaysNames_UnlessTheAppGaveItsOwn(string? own, string name, string? polish)
+    {
+        await using var app = await ShellApp.StartAsync(
+            app => app.MapWay(ShellApp.Module("config", "Settings") with { Names = new Dictionary<string, string> { ["pl"] = "Ustawienia" } }, "/config").AllowAnonymous(),
+            shell: o => { if (own is not null) o.WayNames["config"] = own; });
+
+        var settings = ShellApp.SettingsOf(await (await app.GetAsync("/config/")).Content.ReadAsStringAsync());
+        var way = Assert.Single(settings.GetProperty("ways").EnumerateArray());
+
+        Assert.Equal(name, way.GetProperty("name").GetString());
+        Assert.Equal(polish, way.GetProperty("names").TryGetProperty("pl", out var text) ? text.GetString() : null);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task Settings_HaveTheWaysOwnNames_WhenTheAppGaveAnEmptyOne(string? own)
+    {
+        await using var app = await ShellApp.StartAsync(
+            app => app.MapWay(ShellApp.Module("config", "Settings") with { Names = new Dictionary<string, string> { ["pl"] = "Ustawienia" } }, "/config").AllowAnonymous(),
+            shell: o => { o.WayNames["config"] = own!; o.WayHints["config"] = own!; });
+
+        var settings = ShellApp.SettingsOf(await (await app.GetAsync("/config/")).Content.ReadAsStringAsync());
+        var way = Assert.Single(settings.GetProperty("ways").EnumerateArray());
+
+        Assert.Equal("Settings", way.GetProperty("name").GetString());
+        Assert.Equal("Ustawienia", way.GetProperty("names").GetProperty("pl").GetString());
+        Assert.Equal(JsonValueKind.Null, way.GetProperty("hint").ValueKind);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("ConfigWay")]
+    public async Task Settings_HaveTheHintOfAWay_WhenTheAppGaveOne(string? hint)
+    {
+        await using var app = await ShellApp.StartAsync(
+            app => app.MapWay(ShellApp.Module("config", "Settings"), "/config").AllowAnonymous(),
+            shell: o => { if (hint is not null) o.WayHints["config"] = hint; });
+
+        var settings = ShellApp.SettingsOf(await (await app.GetAsync("/config/")).Content.ReadAsStringAsync());
+        var way = Assert.Single(settings.GetProperty("ways").EnumerateArray());
+
+        Assert.Equal(hint, way.GetProperty("hint").GetString());
+    }
+
+    [Fact]
     public void Way_CannotBeMountedAtTheRoot()
     {
         var builder = WebApplication.CreateBuilder();

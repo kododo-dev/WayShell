@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Box, IconButton, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -12,6 +12,8 @@ interface Layout {
   menuSlot: HTMLElement | null;
   /** A mounted PageHeader carries the menu button, so the shell hides its own bar on narrow screens. */
   registerHeader(): () => void;
+  /** A mounted WayMenu: the shell lets the user fold the Way's items. */
+  registerMenu(): () => void;
   language: string;
 }
 
@@ -20,14 +22,19 @@ export const LayoutContext = createContext<Layout>({
   isMobile: false,
   menuSlot: null,
   registerHeader: () => () => {},
+  registerMenu: () => () => {},
   language: 'en',
 });
 
 export const useLayout = () => useContext(LayoutContext);
 
-/** A Way's own items in the shell's side menu, below the list of Ways; rendered there through a portal. */
+/** A plain click on a link; the browser itself opens the others in a new tab or window. */
+export const isPlainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+/** A Way's own items in the shell's side menu, in the panel under the Way's name; rendered there through a portal. */
 export function WayMenu({ children }: { children: ReactNode }) {
-  const { menuSlot } = useLayout();
+  const { menuSlot, registerMenu } = useLayout();
+  useEffect(() => registerMenu(), [registerMenu]);
   return menuSlot ? createPortal(children, menuSlot) : null;
 }
 
@@ -54,13 +61,11 @@ export function PageHeader({ title, subtitle, children }: PageHeaderProps) {
         display: 'flex',
         alignItems: 'center',
         gap: 1.5,
-        px: 3,
-        py: 1.5,
-        minHeight: 59,
+        flexWrap: 'wrap',
+        px: { xs: 2, md: 3.5 },
+        pt: { xs: 2, md: 3 },
+        pb: { xs: 1, md: 1.5 },
         flexShrink: 0,
-        borderBottom: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
       }}
     >
       {isMobile && (
@@ -71,16 +76,16 @@ export function PageHeader({ title, subtitle, children }: PageHeaderProps) {
         </Tooltip>
       )}
       <Box sx={{ minWidth: 0, flex: children ? '0 1 auto' : 1 }}>
-        <Typography component="h1" noWrap sx={{ fontSize: '1rem', fontWeight: 700, lineHeight: 1.2 }}>
+        <Typography component="h1" noWrap sx={{ fontSize: '1.44rem', fontWeight: 600, lineHeight: 1.2 }}>
           {title}
         </Typography>
         {subtitle && (
-          <Typography variant="caption" color="text.secondary" noWrap component="div">
+          <Typography color="textSecondary" noWrap component="div" sx={{ fontSize: '0.82rem' }}>
             {subtitle}
           </Typography>
         )}
       </Box>
-      {children && <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, justifyContent: 'flex-end', minWidth: 0 }}>{children}</Box>}
+      {children && <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: { xs: '1 1 auto', md: 1 }, maxWidth: '100%', justifyContent: 'flex-end', minWidth: 0 }}>{children}</Box>}
     </Box>
   );
 }

@@ -11,6 +11,8 @@ builder.Services.AddWayShell(o =>
 {
     o.Title = "Way.Shell demo";
     o.HomeUrl = "~/";
+    o.LogoUrl = "~/logo.svg";
+    o.AccentColor = "#08695f";
     o.Notice = "A public demo: sign in as anyone from the home page.";
     o.Links.Add(new ShellLink("Home", "~/") { Icon = "home" });
     o.Links.Add(new ShellLink("GitHub", "https://github.com/kododo-dev/WayShell"));
@@ -27,6 +29,10 @@ if (app.Configuration["PathBase"] is { Length: > 0 } pathBase)
 }
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/logo.svg", () => Results.Content(
+    """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#08695f"/><path d="M8 20l5-8 4 6 3-4 4 6z" fill="#fff"/></svg>""",
+    "image/svg+xml"));
 
 app.MapGet("/", (HttpContext c) => Results.Content($"""
     <!doctype html><title>Way.Shell demo</title>
@@ -70,7 +76,12 @@ internal static class DemoWay
 {
     public static RouteGroupBuilder UseDemoWay(this IEndpointRouteBuilder endpoints, string id, string name, string path, string icon, bool hidden = false)
     {
-        var group = endpoints.MapWay(new WayModule(id, name, typeof(DemoWay).Assembly, "UI/dist") { Icon = icon, IsHidden = hidden }, path);
+        var group = endpoints.MapWay(new WayModule(id, name, typeof(DemoWay).Assembly, "UI/dist")
+        {
+            Icon = icon,
+            IsHidden = hidden,
+            Names = new Dictionary<string, string> { ["pl"] = id switch { "hello" => "Powitanie", "reports" => "Raporty", _ => "Konto" } },
+        }, path);
         // As Reiho maps requests: POST {path}/api/{Request}.
         group.MapPost("/api/Hello", (HttpContext c) => new { way = id, user = c.User.Identity?.Name, time = DateTimeOffset.Now.ToString("T") });
         group.MapPost("/api/Expire", () => Results.Unauthorized());

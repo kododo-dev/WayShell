@@ -10,7 +10,7 @@ const out = new URL('../vendor/', import.meta.url);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
-/** File name of a specifier's entry, e.g. 'react/jsx-runtime' -> 'react-jsx-runtime'. */
+/** File name of a specifier's entry, e.g. 'react-jsx-runtime' for 'react/jsx-runtime'. */
 export const entryName = (specifier) => specifier.replace(/^@/, '').replaceAll('/', '-');
 
 // React's packages are CommonJS: `export *` cannot see their names statically, so they are listed from the

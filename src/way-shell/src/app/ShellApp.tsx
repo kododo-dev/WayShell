@@ -12,7 +12,7 @@ import { SideMenu } from './SideMenu.js';
 import { initialThemeMode, rememberThemeMode, shellTheme, type ThemeMode } from './theme.js';
 import { WayHost } from './WayHost.js';
 
-const DRAWER_WIDTH = 248;
+const DRAWER_WIDTH = 280;
 const LANGUAGE_KEY = 'way-shell:language';
 
 function storedLanguage(): string | null {
@@ -45,11 +45,12 @@ function CloseMenuOnNavigate({ close }: { close(): void }) {
 /** The whole shell: theme, language, layout and router around the Ways of `settings`. */
 export function ShellApp({ settings }: { settings: ShellSettings }) {
   const [themeMode, setThemeMode] = useState<ThemeMode>(initialThemeMode);
-  const theme = useMemo(() => shellTheme(themeMode), [themeMode]);
+  const theme = useMemo(() => shellTheme(themeMode, settings.accentColor), [themeMode, settings.accentColor]);
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
   const [headers, setHeaders] = useState(0);
+  const [menus, setMenus] = useState(0);
 
   // The language picked in the shell wins, then the host's, then the browser's.
   const [chosenLanguage, setChosenLanguage] = useState<string | null>(storedLanguage);
@@ -83,9 +84,13 @@ export function ShellApp({ settings }: { settings: ShellSettings }) {
     setHeaders((n) => n + 1);
     return () => setHeaders((n) => n - 1);
   }, []);
+  const registerMenu = useCallback(() => {
+    setMenus((n) => n + 1);
+    return () => setMenus((n) => n - 1);
+  }, []);
   const layout = useMemo(
-    () => ({ openMobileMenu, isMobile, menuSlot, registerHeader, language }),
-    [openMobileMenu, isMobile, menuSlot, registerHeader, language],
+    () => ({ openMobileMenu, isMobile, menuSlot, registerHeader, registerMenu, language }),
+    [openMobileMenu, isMobile, menuSlot, registerHeader, registerMenu, language],
   );
   const i18n = useMemo(() => ({ language, setLanguage, translations: {} }), [language, setLanguage]);
 
@@ -98,6 +103,7 @@ export function ShellApp({ settings }: { settings: ShellSettings }) {
       onLanguage={setLanguage}
       onNavigate={closeMobileMenu}
       menuSlotRef={setMenuSlot}
+      hasMenu={menus > 0}
     />
   );
   const paper = { width: DRAWER_WIDTH, boxSizing: 'border-box' as const, bgcolor: 'background.paper' };
