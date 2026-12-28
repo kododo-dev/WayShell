@@ -13,15 +13,15 @@
     "@kododo-dev/way-shell": "file:../../way-shell",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-router-dom": "^7.18.7"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.3.0",
-    "typescript": "~6.0.2",
-    "vite": "^8.4.0"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.6"
   }
 }
